@@ -1870,8 +1870,21 @@ const mainTabs=document.querySelectorAll('.main-tab');
 const subTabs=document.querySelectorAll('.sub-tab');
 function moveAuroraTo(btn){if(!btn||!auroraCursor)return;auroraCursor.style.width=btn.offsetWidth+'px';auroraCursor.style.height=btn.offsetHeight+'px';auroraCursor.style.top=btn.offsetTop+'px';auroraCursor.style.left='0px';auroraCursor.style.transform=`translateX(${btn.offsetLeft}px)`;}
 function applyFilters(){const activeMain=document.querySelector('.main-tab.active')?.dataset.filter||'all';const activeRoute=document.querySelector('.sub-tab.active')?.dataset.route||'normal';document.querySelectorAll('.game-card').forEach(card=>{const matchGame=activeMain==='all'||card.dataset.kind===activeMain;const matchRoute=activeRoute==='normal'||card.dataset.goodroad==='true';card.style.display=(matchGame&&matchRoute)?'':'none';});}
-mainTabs.forEach(btn=>{btn.addEventListener('click',()=>{mainTabs.forEach(b=>b.classList.remove('active'));btn.classList.add('active');moveAuroraTo(btn);if(!auroraCursor.classList.contains('aurora-ready'))auroraCursor.classList.add('aurora-ready');applyFilters();});});
-subTabs.forEach(btn=>{btn.addEventListener('click',()=>{subTabs.forEach(b=>b.classList.remove('active'));btn.classList.add('active');applyFilters();});});
+function selectLobbyGame(btn){
+  mainTabs.forEach(tab=>tab.classList.toggle('active',tab===btn));
+  moveAuroraTo(btn);
+  auroraCursor.classList.add('aurora-ready');
+}
+function selectLobbyRoute(btn){
+  subTabs.forEach(tab=>tab.classList.toggle('active',tab===btn));
+}
+function resetLobbyFilters(){
+  selectLobbyGame(document.querySelector('.main-tab[data-filter="all"]'));
+  selectLobbyRoute(document.querySelector('.sub-tab[data-route="normal"]'));
+  applyFilters();
+}
+mainTabs.forEach(btn=>btn.addEventListener('click',()=>{selectLobbyGame(btn);applyFilters();}));
+subTabs.forEach(btn=>btn.addEventListener('click',()=>{selectLobbyRoute(btn);applyFilters();}));
 // Position the outline before it becomes visible: no jump on initial load.
 function initializeAurora(){
   if(!auroraCursor || auroraCursor.classList.contains('aurora-ready')) return;
@@ -2415,13 +2428,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <div class="ab-modal-overlay" id="v42Overlay"></div>
 
-<section class="ab-modal" id="homeConfirmModal" aria-modal="true" role="dialog">
-  <div class="ab-modal-head"><div class="ab-modal-title">返回首頁</div><button class="ab-modal-close" type="button" data-close-v42>×</button></div>
-  <div class="ab-modal-body">
-    <div class="ab-soft-card"><div class="ab-mini-title">是否返回外層總大廳？</div><div class="ab-muted">目前畫面會保留在 AB 真人館，此按鈕之後可串接到妳們外層總大廳網址。</div><div class="ab-btn-row"><button class="ab-action-btn ghost" type="button" data-close-v42>取消</button><button class="ab-action-btn" type="button" id="goMainLobbyBtn">確認返回</button></div></div>
-  </div>
-</section>
-
 <section class="ab-modal" id="rulesModal" aria-modal="true" role="dialog">
   <div class="ab-modal-head"><div class="ab-modal-title">遊戲規則</div><button class="ab-modal-close" type="button" data-close-v42>×</button></div>
   <div class="ab-modal-body">
@@ -2538,7 +2544,7 @@ document.addEventListener('DOMContentLoaded', () => {
     {panel:'announcement',text:'公告',icon:'<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>'},
     {panel:'settings',text:'設定',icon:'<svg viewBox="0 0 24 24"><path d="M12 15.5A3.5 3.5 0 1 0 12 8a3.5 3.5 0 0 0 0 7.5Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.05.05a2 2 0 0 1-2.83 2.83l-.05-.05A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 0 1-4 0v-.05a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.05.05a2 2 0 0 1-2.83-2.83l.05-.05A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 0 1 0-4h.05A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.05-.05a2 2 0 0 1 2.83-2.83l.05.05A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 0 1 4 0v.05A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.05-.05a2 2 0 0 1 2.83 2.83l-.05.05A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 0 1 0 4h-.05A1.7 1.7 0 0 0 19.4 15Z"/></svg>'}
   ];
-  navs.forEach((btn,i)=>{const m=navMap[i];if(!m)return;btn.dataset.panel=m.panel;const icon=btn.querySelector('.nav-icon');const text=btn.querySelector('.nav-text');if(icon)icon.innerHTML=m.icon;if(text)text.textContent=m.text;btn.classList.toggle('active',i===0);btn.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();navs.forEach(n=>n.classList.remove('active'));btn.classList.add('active');if(m.panel==='home')openModal('homeConfirmModal');if(m.panel==='rules')openModal('rulesModal');if(m.panel==='announcement')openModal('mailModal');if(m.panel==='settings')openModal('settingsModal');},true);});
+  navs.forEach((btn,i)=>{const m=navMap[i];if(!m)return;btn.dataset.panel=m.panel;const icon=btn.querySelector('.nav-icon');const text=btn.querySelector('.nav-text');if(icon)icon.innerHTML=m.icon;if(text)text.textContent=m.text;btn.classList.toggle('active',i===0);btn.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();navs.forEach(n=>n.classList.remove('active'));btn.classList.add('active');if(m.panel==='home'){closeAllV42();resetLobbyFilters();window.scrollTo(0,0);}if(m.panel==='rules')openModal('rulesModal');if(m.panel==='announcement')openModal('mailModal');if(m.panel==='settings')openModal('settingsModal');},true);});
 
   const ruleData={
     baccarat:{title:'百家樂',lines:[['閒','1 : 1'],['莊','1 : 0.95'],['免傭莊','一般莊勝 1 : 1，莊 6 點勝 0.5 : 1'],['和','1 : 8'],['閒對 / 莊對','1 : 11']]},
@@ -2551,7 +2557,6 @@ document.addEventListener('DOMContentLoaded', () => {
   renderRule('baccarat');
   document.querySelectorAll('#ruleTabs .ab-tab').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('#ruleTabs .ab-tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');renderRule(tab.dataset.rule);}));
   document.querySelectorAll('.switch').forEach(sw=>sw.addEventListener('click',()=>sw.classList.toggle('on')));
-  document.getElementById('goMainLobbyBtn')?.addEventListener('click',()=>alert('正式版可在這裡導向外層總大廳'));
 
   // 會員中心：移除登出/優惠/設定，新增現場視訊，讓每個按鍵都有視窗
   const drawerMenu=document.querySelector('.drawer-menu');
@@ -2825,12 +2830,6 @@ document.addEventListener('DOMContentLoaded', () => {
     toast(t.saved+activeTab.textContent);
   },true);
 
-  // 首頁確認按鈕有明確反應
-  $('#goMainLobbyBtn')?.addEventListener('click',e=>{
-    e.preventDefault(); e.stopImmediatePropagation();
-    toast('正式版可導向外層總大廳');
-  },true);
-
   // 漢堡內每個按鍵都可開窗
   const drawerMenu=$('.drawer-menu');
   if(drawerMenu){
@@ -2850,7 +2849,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const page=$('#gameReportPage'); if(page) page.dataset.view='list';
         $('#reportTitle') && ($('#reportTitle').textContent='遊戲記錄');
         $('#reportSub') && ($('#reportSub').textContent='遊戲報表查詢');
-        toast('已開啟遊戲記錄');
       }
       if(action==='account'){openV43Modal('accountModal'); toast('已開啟帳戶明細');}
       if(action==='live'){openV43Modal('liveModal'); toast('已開啟現場視訊');}
